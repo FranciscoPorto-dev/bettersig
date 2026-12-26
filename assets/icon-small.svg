@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- For 16 and 32 pixels: edges sit on whole pixels, and the hole has no yellow because it would blur. -->
+  <rect width="64" height="64" rx="12" fill="#2343b8"/>
+  <path fill="#fff" fill-rule="evenodd" d="M12 8h12v17.500C27 24.500 30 24 36 24C45 24 52 31 52 40S45 56 36 56H12zM34 30L24 40L34 50L44 40z"/>
+</svg>

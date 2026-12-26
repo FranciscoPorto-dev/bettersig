@@ -1,4 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="14" fill="#0d9488"/>
-  <text x="32" y="32" dy="0.35em" text-anchor="middle" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="32" font-weight="600" fill="#ffffff">B</text>
+  <rect width="64" height="64" rx="14" fill="#2343b8"/>
+  <path fill="#fff" fill-rule="evenodd" d="M13.500 9h12v16.200C28.100 23.200 31.400 22 35 22C44.100 22 51.500 29.400 51.500 38.500S44.100 55 35 55H13.500zM32.500 28.500L22.500 38.500L32.500 48.500L42.500 38.500z"/>
+  <path fill="#ffc247" d="M32.500 32.500L38.500 38.500L32.500 44.500L26.500 38.500z"/>
 </svg>

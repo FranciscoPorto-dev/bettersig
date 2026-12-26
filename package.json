@@ -3,7 +3,7 @@
   "description": "A cleaner SIGARRA for FEUP students.",
   "license": "MIT",
   "private": true,
-  "version": "0.4.0",
+  "version": "0.4.1",
   "type": "module",
   "scripts": {
     "dev": "wxt",
