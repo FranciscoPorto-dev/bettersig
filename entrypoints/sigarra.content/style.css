@@ -1,0 +1,1241 @@
+/*
+ * Every rule is gated by an attribute on <html>, set by the content script.
+ * Without the script, SIGARRA looks exactly as it always does.
+ * Colours, corner radius and title width come from lib/themes.ts.
+ */
+
+:root {
+    --bs-font: "bs-archivo", system-ui, sans-serif;
+    --bs-glass: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='8.5' cy='8.5' r='6'/%3E%3Cpath d='m13 13 5 5'/%3E%3C/svg%3E");
+    --bs-width: 80rem;
+    --bs-gutter: clamp(1rem, 3vw, 2rem);
+}
+
+[data-bs-replaced] {
+    display: none !important;
+}
+
+/* ---------- Bar ---------- */
+
+:root[data-bs-navbar] :is(#cabecalho, #colunaprincipal) {
+    display: none !important;
+}
+
+:root[data-bs-navbar] body {
+    padding: 0 !important;
+    background-image: none !important;
+}
+
+/* Holds the place of the bar and title until the page has loaded. */
+:root[data-bs-navbar]:not([data-bs-ready]) body::before {
+    display: block;
+    height: 13rem;
+    background: var(--bs-band);
+    content: "";
+}
+
+#bs-header {
+    position: sticky;
+    top: 0;
+    z-index: 90;
+    background: var(--bs-band);
+    color: var(--bs-on-band);
+    font: 500 16px/1.4 var(--bs-font);
+    text-align: left;
+}
+
+#bs-header .bs-bar {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    max-width: var(--bs-width);
+    min-height: 4rem;
+    margin: 0 auto;
+    padding: 0 var(--bs-gutter);
+    box-sizing: border-box;
+}
+
+#bs-header :is(.bs-nav, .bs-side) {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+}
+
+#bs-header .bs-side {
+    margin-left: auto;
+}
+
+#bs-header :is(a, summary, button) {
+    margin: 0;
+    border: 0;
+    background: none;
+    box-shadow: none;
+    color: inherit;
+    font: inherit;
+    text-decoration: none;
+    text-shadow: none;
+}
+
+#bs-header .bs-home-link {
+    margin-right: 1rem;
+    font-size: 1.5rem;
+    font-stretch: 125%;
+    font-weight: 850;
+}
+
+#bs-header :is(summary, .bs-lang, .bs-login, .bs-toggle, .bs-search) {
+    display: flex;
+    align-items: center;
+    min-height: 2.5rem;
+    padding: 0 0.875rem;
+    border-radius: var(--bs-radius);
+    box-sizing: border-box;
+    cursor: pointer;
+    list-style: none;
+}
+
+/* The summary is a flex box, which would drop the space before the surname. */
+#bs-header .bs-surname {
+    white-space: pre;
+}
+
+#bs-header summary::-webkit-details-marker {
+    display: none;
+}
+
+#bs-header summary::after {
+    width: 0.4em;
+    height: 0.4em;
+    margin: -0.2em 0 0 0.55em;
+    border: solid currentColor;
+    border-width: 0 0.125em 0.125em 0;
+    content: "";
+    transform: rotate(45deg);
+}
+
+#bs-header :is(summary, .bs-lang, .bs-login, .bs-toggle):hover,
+#bs-header .bs-menu[open] > summary {
+    background: color-mix(in srgb, var(--bs-band), var(--bs-on-band) 14%);
+}
+
+#bs-header .bs-search {
+    justify-content: space-between;
+    width: 13rem;
+    background: color-mix(in srgb, var(--bs-band), var(--bs-on-band) 14%);
+}
+
+#bs-header .bs-search:hover {
+    background: color-mix(in srgb, var(--bs-band), var(--bs-on-band) 22%);
+}
+
+/* Magnifying glass. */
+:is(.bs-search, .bs-ask-button) span::before {
+    flex: none;
+    display: inline-block;
+    width: 1.1em;
+    height: 1.1em;
+    margin-right: 0.6em;
+    background: currentColor;
+    content: "";
+    vertical-align: -0.2em;
+    -webkit-mask: var(--bs-glass) center / contain no-repeat;
+    mask: var(--bs-glass) center / contain no-repeat;
+}
+
+:is(.bs-search, .bs-ask-button) kbd {
+    padding: 0;
+    border: 0;
+    background: none;
+    box-shadow: none;
+    color: inherit;
+    font: 500 0.875rem var(--bs-font);
+}
+
+#bs-header .bs-login {
+    background: var(--bs-on-band);
+    color: var(--bs-band);
+    font-weight: 650;
+}
+
+#bs-header .bs-login:hover {
+    background: var(--bs-on-band-muted);
+}
+
+#bs-header .bs-menu {
+    position: relative;
+}
+
+#bs-header .bs-menu ul {
+    position: absolute;
+    top: calc(100% + 0.375rem);
+    left: 0;
+    min-width: 16rem;
+    margin: 0;
+    padding: 0.5rem;
+    border: 1px solid var(--bs-line);
+    border-radius: calc(var(--bs-radius) + 2px);
+    background: var(--bs-surface);
+    box-shadow: 0 12px 32px rgb(0 0 0 / 18%);
+    color: var(--bs-ink);
+    list-style: none;
+}
+
+#bs-header .bs-account ul {
+    right: 0;
+    left: auto;
+}
+
+#bs-header .bs-menu li {
+    margin: 0;
+    padding: 0;
+    background: none;
+}
+
+#bs-header .bs-menu li a {
+    display: block;
+    padding: 0.55rem 0.75rem;
+    border-radius: calc(var(--bs-radius) - 2px);
+}
+
+#bs-header .bs-menu li a:hover {
+    background: var(--bs-raised);
+    color: var(--bs-accent);
+}
+
+#bs-header .bs-toggle {
+    display: none;
+}
+
+:is(#bs-header, #bs-masthead) :focus-visible {
+    outline: 2px solid var(--bs-on-band);
+    outline-offset: 2px;
+}
+
+#bs-header li a:focus-visible {
+    outline-color: var(--bs-accent);
+    outline-offset: -2px;
+}
+
+/* ---------- Title band ---------- */
+
+#bs-masthead {
+    position: relative;
+    background: var(--bs-band);
+    color: var(--bs-on-band);
+    font: 400 16px/1.4 var(--bs-font);
+    text-align: left;
+}
+
+#bs-masthead::before {
+    position: absolute;
+    inset: 0;
+    background: var(--bs-pattern);
+    content: "";
+    -webkit-mask: var(--bs-tile) right top, linear-gradient(to left, #000 15%, #0000 65%);
+    mask: var(--bs-tile) right top, linear-gradient(to left, #000 15%, #0000 65%);
+    -webkit-mask-composite: source-in;
+    mask-composite: intersect;
+}
+
+.bs-masthead-inner {
+    position: relative;
+    max-width: var(--bs-width);
+    margin: 0 auto;
+    padding: 1.25rem var(--bs-gutter) 2.25rem;
+    box-sizing: border-box;
+}
+
+#bs-masthead a {
+    color: inherit;
+    text-decoration: none;
+}
+
+.bs-trail {
+    margin-bottom: 1.25rem;
+    color: var(--bs-on-band-muted);
+    font-size: 0.9375rem;
+}
+
+.bs-trail a:hover {
+    text-decoration: underline !important;
+    text-underline-offset: 0.2em;
+}
+
+.bs-trail a + a::before {
+    display: inline-block;
+    margin: 0 0.6em;
+    content: "/";
+}
+
+/* SIGARRA hides the h1 of its homepage, and sets all heading sizes with !important. */
+#bs-masthead h1 {
+    position: static;
+    display: block;
+    width: auto;
+    height: auto;
+    clip: auto;
+    clip-path: none;
+    overflow: visible;
+    max-width: 22ch;
+    margin: 0;
+    color: inherit;
+    font: 800 1rem / 1.04 var(--bs-font);
+    font-size: clamp(2rem, 5vw, 3.75rem) !important;
+    font-stretch: var(--bs-title-width);
+    letter-spacing: -0.02em;
+    overflow-wrap: break-word;
+    text-wrap: balance;
+}
+
+#bs-masthead h1.bs-long {
+    max-width: 34ch;
+    font-size: clamp(1.625rem, 3.2vw, 2.5rem) !important;
+    line-height: 1.12;
+}
+
+.bs-facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem 2.5rem;
+    margin: 1.75rem 0 0;
+}
+
+.bs-facts :is(dt, dd) {
+    margin: 0;
+    padding: 0;
+}
+
+.bs-facts dt {
+    color: var(--bs-on-band-muted);
+    font-size: 0.875rem;
+    font-weight: 400;
+}
+
+.bs-facts dd {
+    font-size: 1.1875rem;
+    font-weight: 650;
+}
+
+.bs-ask .bs-masthead-inner {
+    padding-top: clamp(2rem, 6vw, 4.5rem);
+    padding-bottom: clamp(2rem, 6vw, 4.5rem);
+}
+
+#bs-masthead .bs-ask-button {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    width: min(42rem, 100%);
+    min-height: 4rem;
+    margin: 1.75rem 0 1.25rem;
+    padding: 0 1.25rem;
+    border: 0;
+    border-radius: calc(var(--bs-radius) + 2px);
+    background: var(--bs-surface);
+    box-shadow: 0 8px 24px rgb(0 0 0 / 16%);
+    color: var(--bs-muted);
+    font: 400 1.125rem var(--bs-font);
+    text-align: left;
+    cursor: text;
+}
+
+.bs-shortcuts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+#bs-masthead .bs-shortcuts a {
+    padding: 0.5rem 0.875rem;
+    border-radius: var(--bs-radius);
+    background: color-mix(in srgb, var(--bs-band), var(--bs-on-band) 14%);
+    font-weight: 550;
+}
+
+#bs-masthead .bs-shortcuts a:hover {
+    background: var(--bs-on-band);
+    color: var(--bs-band);
+}
+
+/* ---------- Quick search ---------- */
+
+#bs-palette {
+    width: min(40rem, calc(100vw - 2rem));
+    max-height: min(36rem, 80vh);
+    margin: 12vh auto auto;
+    padding: 0;
+    border: 1px solid var(--bs-line);
+    border-radius: calc(var(--bs-radius) + 4px);
+    background: var(--bs-surface);
+    box-shadow: 0 24px 64px rgb(0 0 0 / 35%);
+    color: var(--bs-ink);
+    font: 400 16px/1.4 var(--bs-font);
+    text-align: left;
+    overflow: hidden;
+}
+
+#bs-palette::backdrop {
+    background: rgb(0 0 0 / 45%);
+}
+
+#bs-palette input {
+    width: 100%;
+    height: 4rem;
+    margin: 0;
+    padding: 0 1.25rem;
+    border: 0;
+    border-bottom: 1px solid var(--bs-line);
+    border-radius: 0;
+    outline: 0;
+    background: none;
+    box-shadow: none;
+    color: var(--bs-ink);
+    font: 400 1.1875rem var(--bs-font);
+    box-sizing: border-box;
+}
+
+#bs-palette input::placeholder {
+    color: var(--bs-muted);
+    opacity: 1;
+}
+
+#bs-palette-list {
+    max-height: calc(min(36rem, 80vh) - 4rem);
+    padding: 0.5rem;
+    box-sizing: border-box;
+    overflow-y: auto;
+}
+
+#bs-palette-list a {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.65rem 0.75rem;
+    border-radius: var(--bs-radius);
+    color: var(--bs-ink);
+    text-decoration: none;
+}
+
+#bs-palette-list small {
+    color: var(--bs-muted);
+    font-size: 0.875rem;
+}
+
+#bs-palette-list a[aria-selected="true"],
+#bs-palette-list a[aria-selected="true"] small {
+    background: var(--bs-accent);
+    color: var(--bs-on-accent);
+}
+
+/* ---------- Homepage ---------- */
+
+#bs-home {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    gap: 3rem clamp(2rem, 5vw, 4.5rem);
+    font-family: var(--bs-font);
+    text-align: left;
+}
+
+#bs-home :is(ul, li, p, h2, h3) {
+    margin: 0;
+    padding: 0;
+    background: none;
+    list-style: none;
+}
+
+#conteudoinner #bs-home a {
+    color: var(--bs-ink);
+    font: inherit;
+    letter-spacing: inherit;
+    text-decoration: none;
+}
+
+#conteudoinner #bs-home a:hover {
+    color: var(--bs-accent);
+}
+
+.bs-home-heading {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1.25rem;
+}
+
+#conteudoinner #bs-home h2 {
+    margin: 0;
+    color: var(--bs-ink);
+    font-size: 1.5rem !important;
+    font-stretch: var(--bs-title-width);
+    font-weight: 750;
+}
+
+#conteudoinner #bs-home .bs-home-heading a {
+    color: var(--bs-accent);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+}
+
+#bs-home .bs-news {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2rem;
+    align-content: start;
+}
+
+#bs-home .bs-news > :is(.bs-home-heading, article:nth-of-type(1)) {
+    grid-column: 1 / -1;
+    margin-bottom: 0;
+}
+
+#conteudoinner #bs-home h3 {
+    margin: 0 0 0.5rem;
+    font-size: 1.125rem !important;
+    font-weight: 650;
+    line-height: 1.3;
+}
+
+#conteudoinner #bs-home article:nth-of-type(1) h3 {
+    max-width: 26ch;
+    font-size: clamp(1.5rem, 3vw, 2.125rem) !important;
+    font-weight: 700;
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+}
+
+#bs-home article p {
+    display: -webkit-box;
+    max-width: 65ch;
+    color: var(--bs-muted);
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+}
+
+#bs-home .bs-events li a {
+    display: grid;
+    grid-template-columns: 4rem minmax(0, 1fr);
+    gap: 0.75rem;
+    padding: 0.875rem 0;
+    border-top: 1px solid var(--bs-line);
+    line-height: 1.35;
+}
+
+#bs-home .bs-date {
+    color: var(--bs-muted);
+    font-size: 0.875rem;
+}
+
+#bs-home .bs-date b {
+    display: block;
+    color: var(--bs-accent);
+    font-size: 1.75rem;
+    font-weight: 750;
+    line-height: 1;
+}
+
+#bs-home .bs-events small {
+    display: block;
+    margin-top: 0.2rem;
+    color: var(--bs-muted);
+    font-size: 0.875rem;
+}
+
+#bs-home .bs-featured {
+    grid-column: 1 / -1;
+}
+
+#bs-home .bs-featured ul {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr));
+    gap: 0 2rem;
+}
+
+#bs-home .bs-featured a {
+    display: block;
+    padding: 0.75rem 0;
+    border-top: 1px solid var(--bs-line);
+}
+
+/* The side column becomes a directory of links under the news. */
+:root[data-bs-restyle][data-bs-home] #envolvente {
+    display: flex;
+    flex-direction: column;
+}
+
+:root[data-bs-restyle][data-bs-home] :is(#envolvente > #conteudo, #colunaextra) {
+    float: none;
+    width: 100%;
+    margin: 0;
+}
+
+:root[data-bs-restyle][data-bs-home] #colunaextra {
+    display: block;
+    order: 1;
+    columns: 4 14rem;
+    column-gap: 2rem;
+    margin-top: 1rem;
+    padding-top: 2rem;
+    border-top: 1px solid var(--bs-line);
+}
+
+/* ---------- Page frame ---------- */
+
+:root[data-bs-restyle],
+:root[data-bs-restyle] body {
+    background: var(--bs-ground) !important;
+}
+
+:root[data-bs-restyle] body {
+    padding: 0 !important;
+    color: var(--bs-ink);
+    font-family: var(--bs-font);
+    line-height: 1.55;
+}
+
+:root[data-bs-restyle] #involucro {
+    max-width: var(--bs-width);
+    margin: 0 auto;
+    padding: 0 var(--bs-gutter) 2rem;
+    box-sizing: border-box;
+}
+
+:root[data-bs-restyle] :is(#barralocalizacao, #colunaprincipal, #colunaextra, #conteudo, #rodape, #ferramentas) {
+    font-family: var(--bs-font);
+}
+
+:root[data-bs-restyle] :is(#rodape, #ferramentas) {
+    clear: both;
+}
+
+:root[data-bs-restyle] #barralocalizacao {
+    padding: 1rem 0 0;
+    background: none;
+    color: var(--bs-muted);
+    font-size: 0.9375rem;
+}
+
+:root[data-bs-restyle] #barralocalizacao :is(a, strong, .pagina-atual) {
+    color: inherit;
+    font-weight: 400;
+}
+
+/*
+ * Floats, not flexbox. Some pages have a stray </div> that puts the footer in here,
+ * and as a flex item it squeezes the content to nothing.
+ */
+:root[data-bs-restyle] #envolvente {
+    display: flow-root;
+    width: 100%;
+    background: none;
+}
+
+:root[data-bs-restyle] #colunaprincipal {
+    float: left;
+    width: 12.5rem;
+    padding-top: 2.25rem;
+}
+
+:root[data-bs-restyle] #colunaextra {
+    float: right;
+    width: 14rem;
+    padding-top: 2.25rem;
+    background: none;
+}
+
+:root[data-bs-restyle] #conteudo {
+    margin: 0;
+    padding: 2.25rem 0;
+    border: 0;
+    background: none;
+    box-shadow: none;
+    box-sizing: border-box;
+    overflow-x: auto;
+}
+
+:root[data-bs-restyle] #colunaextra ~ #conteudo {
+    margin-right: 17rem;
+}
+
+:root[data-bs-restyle]:not([data-bs-navbar]) #colunaprincipal ~ #conteudo {
+    margin-left: 14.5rem;
+}
+
+/* SIGARRA's cookie notice covers the top of the page, where the bar is. */
+:root:is([data-bs-restyle], [data-bs-navbar]) #cookie-bar.fixed {
+    top: auto;
+    bottom: 0;
+    font-family: var(--bs-font);
+}
+
+/* ---------- Text ---------- */
+
+:root[data-bs-restyle] :is(#conteudo, #colunaextra, #colunaprincipal, #rodape, #ferramentas) {
+    color: var(--bs-ink);
+}
+
+:root[data-bs-restyle] #conteudoinner :is(h1, h2, h3, h4, legend) {
+    color: var(--bs-ink);
+    font-family: inherit;
+    line-height: 1.25;
+    text-wrap: balance;
+}
+
+:root[data-bs-restyle] #conteudoinner h1 {
+    font-size: 2rem !important;
+    font-stretch: var(--bs-title-width);
+    font-weight: 750;
+}
+
+:root[data-bs-restyle] #conteudoinner h2 {
+    margin: 2.25rem 0 1rem;
+    font-size: 1.5rem !important;
+    font-weight: 700;
+}
+
+:root[data-bs-restyle] #conteudoinner h3 {
+    margin: 1.75rem 0 0.75rem;
+    font-size: 1.125rem !important;
+    font-weight: 650;
+}
+
+:root[data-bs-restyle] #conteudoinner :is(p, ul:not([class]) > li:not([class])) {
+    max-width: 75ch;
+}
+
+:root[data-bs-restyle] #conteudoinner a:not(.tipo-botao, .tipo-botao-2, .destacar-menor, :where(#bs-home *, .bs-panel *), .ui-tabs-anchor, .yui-nav a, .flexslider a, [class^="calend"] a) {
+    color: var(--bs-accent);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+}
+
+[data-bs-replaced] + br {
+    display: none;
+}
+
+#conteudoinner > .bs-section:first-child,
+:root[data-bs-restyle] #conteudoinner > :is(h1, h2, h3):first-child,
+:root[data-bs-restyle] #conteudoinner > [data-bs-replaced] + :is(h2, h3) {
+    margin-top: 0;
+}
+
+/* ---------- Tables and forms ---------- */
+
+:root[data-bs-restyle] :is(table.dados, table.dadossz, table.tabela) {
+    border-collapse: collapse !important;
+    font-variant-numeric: tabular-nums;
+}
+
+:root[data-bs-restyle] :is(table.dados, table.dadossz, table.tabela) :is(th, td) {
+    padding: 0.65rem 0.75rem;
+    border: solid var(--bs-line);
+    border-width: 0 0 1px;
+    background-color: transparent;
+}
+
+:root[data-bs-restyle] :is(table.dados, table.dadossz, table.tabela) th {
+    border-bottom-color: var(--bs-field);
+    color: var(--bs-muted);
+    font-weight: 600;
+}
+
+:root[data-bs-restyle] :is(table.dados, table.dadossz, table.tabela) tr {
+    border: 0;
+    background-color: transparent;
+}
+
+:root[data-bs-restyle] :is(table.dados, table.dadossz, table.tabela) :is(tr.k, td.k) {
+    background-image: none;
+}
+
+:root[data-bs-restyle] :is(table.dados, table.dadossz, table.tabela) tr:is(.d, .i, .p):hover > td {
+    background-color: var(--bs-raised);
+}
+
+:root[data-bs-restyle] :is(td.totais, tr.totais, td.s) {
+    background-color: var(--bs-raised);
+}
+
+:root[data-bs-restyle] table.formulario td {
+    padding: 0.3rem 0.75rem 0.3rem 0;
+}
+
+:root[data-bs-restyle] tr:has(> .formulario-legenda) > td {
+    vertical-align: baseline;
+}
+
+:root[data-bs-restyle] #conteudoinner .form-horizontal {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+}
+
+:root[data-bs-restyle] #conteudoinner .form-horizontal > :is(.form, .form-botoes) {
+    display: block;
+    margin: 0;
+    padding: 0;
+}
+
+:root[data-bs-restyle] #conteudoinner .form-botoes input {
+    display: block;
+    margin: 0;
+}
+
+:root[data-bs-restyle] #conteudoinner .form-linha {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 0.75rem;
+}
+
+:root[data-bs-restyle] #conteudoinner :is(.form-etiqueta, .form-campo) {
+    float: none;
+    width: auto;
+    margin: 0;
+    padding: 0;
+}
+
+:root[data-bs-restyle] #conteudoinner .form-campo + .form-etiqueta {
+    margin-left: 0.75rem;
+}
+
+:root[data-bs-restyle] td.formulario-legenda {
+    text-align: left;
+    color: var(--bs-muted);
+}
+
+:root[data-bs-restyle] :is(label.o, td.o, span.o, a.o, label.o::after) {
+    color: var(--bs-required);
+}
+
+:root[data-bs-restyle] #conteudoinner :is(input:not([type="image"], [type="checkbox"], [type="radio"], [type="submit"], [type="button"], [type="reset"]), select, textarea) {
+    max-width: 100%;
+    min-height: 2.75rem;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--bs-field);
+    border-radius: var(--bs-radius);
+    background-color: var(--bs-surface);
+    box-shadow: none;
+    box-sizing: border-box;
+    color: var(--bs-ink);
+    font: 400 1rem var(--bs-font);
+}
+
+:root[data-bs-restyle] #conteudoinner :is(button, input[type="submit"], input[type="button"], input[type="reset"], a.tipo-botao, a.tipo-botao-2):not(:where(.bs-toggle-all, #bs-timetable *, .bs-panel *)) {
+    min-height: 2.75rem;
+    padding: 0.5rem 1.125rem;
+    border: 1px solid var(--bs-field);
+    border-radius: var(--bs-radius);
+    background: var(--bs-surface);
+    box-shadow: none;
+    box-sizing: border-box;
+    color: var(--bs-ink);
+    font: 600 1rem var(--bs-font);
+    text-shadow: none;
+    cursor: pointer;
+}
+
+:root[data-bs-restyle] #conteudoinner :is(button, input[type="submit"], input[type="button"], input[type="reset"], a.tipo-botao, a.tipo-botao-2):not(:where(.bs-toggle-all, #bs-timetable *, .bs-panel *)):hover {
+    border-color: var(--bs-accent);
+    color: var(--bs-accent);
+}
+
+:root[data-bs-restyle] #conteudoinner input[type="submit"]:not(.bs-toggle-all) {
+    border-color: var(--bs-accent);
+    background: var(--bs-accent);
+    color: var(--bs-on-accent);
+}
+
+:root[data-bs-restyle] #conteudoinner input[type="submit"]:not(.bs-toggle-all):hover {
+    background: color-mix(in srgb, var(--bs-accent), var(--bs-ink) 20%);
+    color: var(--bs-on-accent);
+}
+
+/* SIGARRA draws both kinds of tab strip with images. */
+:root[data-bs-restyle] #conteudoinner :is(.yui-nav, .ui-tabs-nav) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1.5rem;
+    margin: 0 0 1.25rem;
+    padding: 0;
+    border: 0;
+    border-bottom: 1px solid var(--bs-line);
+    background: none;
+}
+
+:root[data-bs-restyle] #conteudoinner :is(.yui-nav, .ui-tabs-nav) :is(li, a, em) {
+    float: none;
+    top: auto;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    font-style: normal;
+}
+
+:root[data-bs-restyle] #conteudoinner :is(.yui-nav, .ui-tabs-nav) a {
+    display: block;
+    padding: 0.625rem 0;
+    border-bottom: 3px solid transparent;
+    color: var(--bs-muted);
+    font-weight: 600;
+}
+
+:root[data-bs-restyle] #conteudoinner :is(.yui-nav, .ui-tabs-nav) a:hover,
+:root[data-bs-restyle] #conteudoinner :is(.yui-nav .selected, .ui-tabs-nav .ui-state-active) a {
+    border-bottom-color: var(--bs-accent);
+    color: var(--bs-ink);
+}
+
+:root[data-bs-restyle] #conteudoinner :is(.yui-content, .ui-tabs, .ui-tabs-panel) {
+    padding-right: 0;
+    padding-left: 0;
+    border: 0;
+    background: none;
+}
+
+:root[data-bs-restyle] #conteudoinner :is(.caixa-informativa, .informa, .estudante-detalhe-cabecalho, .estudante-lista-curso-activo) {
+    padding: 1rem 1.25rem;
+    border: 0;
+    border-radius: var(--bs-radius);
+    background: var(--bs-raised);
+    color: var(--bs-ink);
+}
+
+:root[data-bs-restyle] :is(#conteudo, #colunaextra) :focus-visible {
+    outline: 2px solid var(--bs-accent);
+    outline-offset: 2px;
+}
+
+/* ---------- Side columns, home and footer ---------- */
+
+:root[data-bs-restyle] :is(#colunaextra, #colunaprincipal) :is(div, ul, li) {
+    border-color: var(--bs-line);
+    background-color: transparent;
+    background-image: none;
+    box-shadow: none;
+    color: var(--bs-ink);
+}
+
+:root[data-bs-restyle] :is(.caixa-opcoes-cabecalho, #caixa-atalhos-cabecalho, #caixa-campus-cabecalho, #menu-navegacao-cabecalho) {
+    padding-left: 0;
+    border: 0;
+    color: var(--bs-ink);
+    font-size: 1rem;
+    font-weight: 650;
+}
+
+:root[data-bs-restyle] :is(#colunaextra, #colunaprincipal) li {
+    padding-right: 0;
+    padding-left: 0;
+}
+
+:root[data-bs-restyle] :is(#colunaextra, #colunaprincipal) li a {
+    background: none;
+    color: var(--bs-ink);
+}
+
+:root[data-bs-restyle] :is(#colunaextra, #colunaprincipal) li a:hover {
+    color: var(--bs-accent);
+}
+
+:root[data-bs-restyle] #conteudoinner a.destacar-menor {
+    border-left-color: var(--bs-accent);
+    background: var(--bs-raised) !important;
+    color: var(--bs-ink) !important;
+}
+
+:root[data-bs-restyle] :is(#rodape, #ferramentas) {
+    margin: 0;
+    padding: 1rem 0 0;
+    border: 0;
+    background: none;
+    font-size: 0.875rem;
+    text-align: left;
+}
+
+:root[data-bs-restyle] :is(#rodape, #ferramentas),
+:root[data-bs-restyle] :is(#rodape, #ferramentas) a {
+    color: var(--bs-muted) !important;
+    font-weight: 400;
+}
+
+/* ---------- Dark ---------- */
+
+/*
+ * SIGARRA sets light backgrounds and dark text in hundreds of classes, and text pasted
+ * from Word brings its own. Clearing them all keeps pages nobody has checked readable.
+ * Form fields, buttons, links and table labels keep the colours set above.
+ */
+:root[data-bs-dark] #conteudoinner :not(:where(input, select, textarea, option, button, .tipo-botao, .tipo-botao-2, .destacar-menor, .flexslider, .flexslider *, #bs-home *, .bs-weights *, #bs-timetable, #bs-timetable *, .bs-panel, .bs-panel *)) {
+    background-color: transparent !important;
+}
+
+:root[data-bs-dark] #conteudoinner :not(:where(input, select, textarea, option, button, a, th, .formulario-legenda, .o, .flexslider *, #bs-home *, .bs-weights *, #bs-timetable, #bs-timetable *, .bs-panel, .bs-panel *)) {
+    border-color: var(--bs-line);
+    color: inherit !important;
+}
+
+:root[data-bs-dark] #conteudoinner :is(.caixa, .caixa-informativa, .informa, .estudante-detalhe-cabecalho, .estudante-lista-curso-activo, .alerta, .informacao-pessoal-apresentacao, .calendtable) {
+    border: 1px solid var(--bs-line);
+    background: var(--bs-raised) !important;
+}
+
+/* These float above the page, so they need a solid background. */
+:root[data-bs-dark] :is(#facebox .body, .ui-dialog, .ui-datepicker, .ui-autocomplete, .ui-tooltip) {
+    border-color: var(--bs-line);
+    background: var(--bs-raised) !important;
+    color: var(--bs-ink);
+}
+
+/* ---------- Course unit sections ---------- */
+
+.bs-section {
+    border-top: 1px solid var(--bs-line);
+}
+
+.bs-section > summary {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-height: 3.5rem;
+    cursor: pointer;
+    list-style: none;
+}
+
+.bs-section > summary::-webkit-details-marker {
+    display: none;
+}
+
+.bs-section > summary::before {
+    flex: none;
+    width: 0.4rem;
+    height: 0.4rem;
+    margin: 0 0.15rem;
+    border: solid currentColor;
+    border-width: 0 2px 2px 0;
+    content: "";
+    transform: rotate(-45deg);
+    transition: transform 0.15s;
+}
+
+.bs-section[open] > summary::before {
+    transform: rotate(45deg);
+}
+
+#conteudoinner .bs-section > summary > h3 {
+    margin: 0 !important;
+}
+
+.bs-section > summary:hover > h3 {
+    color: var(--bs-accent) !important;
+}
+
+.bs-section-body {
+    padding: 0 0 1.25rem 1.45rem;
+}
+
+.bs-section-body > :first-child {
+    margin-top: 0;
+}
+
+#conteudoinner .bs-toggle-all {
+    display: block;
+    margin: 1.5rem 0 0.75rem auto;
+    padding: 0.25rem 0;
+    border: 0;
+    background: none;
+    box-shadow: none;
+    color: var(--bs-accent);
+    font: inherit;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+    cursor: pointer;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .bs-section > summary::before {
+        transition: none;
+    }
+}
+
+/* ---------- Assessment weights ---------- */
+
+#conteudoinner .bs-weights {
+    max-width: 40rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+#conteudoinner .bs-weights li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.35rem 1rem;
+    margin: 0 0 1rem;
+    padding: 0;
+    background: none;
+    list-style: none;
+}
+
+.bs-weight-bar {
+    grid-column: 1 / -1;
+    height: 0.625rem;
+    border-radius: 0 4px 4px 0;
+    background: linear-gradient(var(--bs-accent), var(--bs-accent)) 0 / var(--weight) 100% no-repeat var(--bs-raised);
+}
+
+/* ---------- Narrow screens ---------- */
+
+@media (max-width: 1080px) {
+    #bs-header .bs-search {
+        width: auto;
+    }
+
+    #bs-header .bs-search kbd {
+        display: none;
+    }
+}
+
+@media (max-width: 860px) {
+    #bs-header .bs-bar {
+        flex-wrap: wrap;
+    }
+
+    #bs-header .bs-home-link {
+        margin-right: 0.25rem;
+    }
+
+    #bs-header .bs-toggle {
+        display: flex;
+    }
+
+    #bs-header .bs-nav {
+        display: none;
+        order: 1;
+        width: 100%;
+        max-height: calc(100vh - 4rem);
+        flex-direction: column;
+        align-items: stretch;
+        padding-bottom: 0.75rem;
+        overflow-y: auto;
+    }
+
+    #bs-header.bs-open .bs-nav {
+        display: flex;
+    }
+
+    #bs-header .bs-nav ul {
+        position: static;
+        box-shadow: none;
+    }
+
+    #bs-home,
+    #bs-home .bs-news {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    :root[data-bs-restyle] #envolvente > #conteudo {
+        margin: 0;
+        padding: 1.5rem 0;
+    }
+
+    /* SIGARRA hides the side column on phones. Here it goes under the content. */
+    :root[data-bs-restyle] #envolvente {
+        display: flex;
+        flex-direction: column;
+    }
+
+    :root[data-bs-restyle] #colunaextra {
+        display: block;
+        order: 1;
+    }
+
+    :root[data-bs-restyle] #envolvente > :is(#rodape, #ferramentas) {
+        order: 2;
+    }
+
+    :root[data-bs-restyle] :is(#colunaextra, #colunaprincipal) {
+        position: static;
+        float: none;
+        width: auto;
+        height: auto;
+        margin: 0;
+        padding-top: 0;
+        box-shadow: none;
+        transform: none;
+    }
+
+    .bs-section-body {
+        padding-left: 0;
+    }
+}
+
+@media (max-width: 520px) {
+    #bs-header .bs-surname {
+        display: none;
+    }
+
+    #bs-header :is(.bs-lang, .bs-toggle, .bs-search, .bs-login) {
+        padding: 0 0.6rem;
+        font-size: 0.9375rem;
+    }
+
+    #bs-header .bs-home-link {
+        margin-right: 0.25rem;
+        font-size: 1.25rem;
+    }
+
+    #bs-header .bs-bar {
+        min-height: 0;
+    }
+
+    #bs-header :is(.bs-home-link, .bs-side) {
+        display: flex;
+        align-items: center;
+        min-height: 3.5rem;
+    }
+
+    #bs-header :is(.bs-bar, .bs-side) {
+        gap: 0;
+    }
+
+    #bs-header .bs-search {
+        width: 2.5rem;
+        padding: 0;
+        overflow: hidden;
+        white-space: nowrap;
+    }
+
+    #bs-header .bs-search span::before {
+        margin: 0 0.75rem;
+    }
+
+    #bs-masthead .bs-ask-button {
+        padding: 0 1rem;
+        font-size: 1rem;
+    }
+
+    .bs-ask-button kbd {
+        display: none;
+    }
+}
+
+@media print {
+    #bs-header,
+    .bs-toggle-all {
+        display: none;
+    }
+
+    #bs-masthead {
+        background: none;
+        color: #000;
+    }
+}

@@ -1,0 +1,8 @@
+node_modules
+dist
+.wxt
+.DS_Store
+*.log
+
+# Saved SIGARRA pages can hold personal data. Never commit them.
+private/
