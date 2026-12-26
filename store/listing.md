@@ -59,3 +59,22 @@ This is an independent project. It is not made or endorsed by the University of 
 - Remote code: none. Data collected: none.
 - Note for the reviewer: the homepage, course unit pages, class enrolment and class vacancies can be tested without an
   account. The timetable, exams, profile and account balance need a FEUP login. All text shown comes from the page being viewed.
+
+## Chrome Web Store form
+
+Up to five screenshots: 1, 2, 3, 4 and 6. Small promo tile: `chrome-promo-440x280.png`. Store icon: `../public/icon/128.png`.
+
+- Category: Education. Language: Portuguese (Portugal).
+- Single purpose: Redesigns SIGARRA, the information system of the Faculty of Engineering of the University of Porto, so
+  students can read and navigate it more easily.
+- Why `storage`: Saves the chosen theme and which features are switched on.
+- Why access to `https://sigarra.up.pt/feup/*`: The extension changes the layout of these pages. It does not run on any
+  other site.
+- Remote code: No.
+- Data usage: tick "Personally identifiable information", "Financial and payment information" and "Website content".
+  Google asks for this even when data is only handled on the device. betterSig shows the student's name, number, grades
+  and payments from the page they are on. It does not save them or send them anywhere.
+- Tick the three statements: no sale of data, no unrelated use, no use for credit checks. All three are true.
+- Test instructions: No account is needed for https://sigarra.up.pt/feup/pt/web_page.Inicial and
+  https://sigarra.up.pt/feup/pt/it_geral.vagas?pv_curso_id=22841. The timetable, profile, exams and account balance need a
+  FEUP student login, so a test account cannot be provided. The screenshots show them with invented data.
