@@ -4,6 +4,20 @@
 
 A browser extension that makes SIGARRA easier to use for FEUP students.
 
+![Homepage with quick search, news and events](store/screenshots/5-inicio.png)
+
+| Timetable | My exams |
+| --- | --- |
+| ![Week view with one colour per course](store/screenshots/1-horario.png) | ![Exams by day, with free days and a clash marked](store/screenshots/2-exames.png) |
+| **Class vacancies** | **Profile** |
+| ![Grid of places left in each class](store/screenshots/3-vagas.png) | ![Average, credits and grades](store/screenshots/6-perfil.png) |
+
+![Account balance in the dark version, with the next payment first](store/screenshots/4-conta-corrente.png)
+
+The student in these screenshots is invented.
+
+## Features
+
 - Quick search (`Ctrl K`, `⌘K` or `/`) jumps to any page, or looks up a course unit, staff member or room.
 - One navigation bar replaces the header and the left menu.
 - The homepage leads with search, news and events.
