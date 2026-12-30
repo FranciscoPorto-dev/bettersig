@@ -1,6 +1,6 @@
 import { anchor, el, replace, restore, text } from "./dom";
 import { readCourseFacts, type Fact } from "./facts";
-import { accountLinks, navGroups } from "./links";
+import { accountLinks, homeShortcuts } from "./links";
 import { searchButton } from "./navbar";
 import { isHome, pageLang, pageName } from "./page";
 import { readSession } from "./session";
@@ -36,8 +36,8 @@ export function mountMasthead(today = new Date()): void {
     if (isHome(location.href)) {
         const student = readSession(document.getElementById("cabecalho")!)?.student ?? null;
         const shortcuts = student
-            ? [...accountLinks(lang, student, today).slice(0, 3), ...navGroups(lang)[0]!.links.slice(0, 2)]
-            : navGroups(lang)[0]!.links.slice(0, 5);
+            ? [...accountLinks(lang, student, today).slice(0, 3), ...homeShortcuts(lang).slice(0, 2)]
+            : homeShortcuts(lang);
         masthead.className = "bs-ask";
         inner.append(
             el("h1", "", t.ask),
@@ -55,8 +55,8 @@ export function mountMasthead(today = new Date()): void {
         const name = session?.name;
         const page = pageName(location.href);
         const own = !!name && text(title).endsWith(name);
-        // "Inscrições nas turmas 1º Semestre - 2026/2027: L.EIC - Licenciatura em…"
-        const vacancies = page === "it_geral.vagas" ? text(title).match(/(\S+ ?\S+ - \d{4}\/\d{4}): \S+ - (.+)$/) : null;
+        // "Inscrições nas turmas 1º Semestre - 2026/2027: L.EIC - Licenciatura em…". FCUP has no programme there.
+        const vacancies = page === "it_geral.vagas" ? text(title).match(/(\S+ ?\S+ - \d{4}\/\d{4})(?:: \S+ - (.+))?$/) : null;
         let label = text(title);
         if (own && page === "hor_geral.estudantes_view") label = t.timetable;
         if (own && page === "gpag_ccorrente_geral.conta_corrente_view") label = t.account;
@@ -73,7 +73,7 @@ export function mountMasthead(today = new Date()): void {
         let facts: Fact[] = [];
         if (vacancies) {
             facts = [
-                { label: t.programme, value: vacancies[2]! },
+                ...(vacancies[2] ? [{ label: t.programme, value: vacancies[2] }] : []),
                 { label: t.term, value: vacancies[1]!.replace(" - ", ", ") },
             ];
         } else if (page === "ucurr_geral.ficha_uc_view") {

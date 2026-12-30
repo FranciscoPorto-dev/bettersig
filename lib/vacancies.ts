@@ -1,13 +1,17 @@
-import { anchor, el, text } from "./dom";
+import { anchor, el, plain, text } from "./dom";
 import { mountPanel, unmountPanel } from "./panel";
 import { pageLang, pageName, type Lang } from "./page";
 
 const ID = "bs-vacancies";
+/** FCUP lists the whole faculty on one page. Programmes stay below this. */
+const MANY = 100;
 
 const TEXT = {
     pt: {
         year: (n: string) => `${n}.º ano`,
         unit: "Unidade curricular",
+        find: "Procurar cadeira ou código",
+        none: "Nenhuma cadeira com esse nome.",
         intro: "Cada número é a quantidade de vagas nessa turma. Desmarca as cadeiras que não vais fazer.",
         every: "Com vaga em todas as cadeiras marcadas:",
         best: (names: string, n: number, all: number) =>
@@ -19,6 +23,8 @@ const TEXT = {
     en: {
         year: (n: string) => `Year ${n}`,
         unit: "Course unit",
+        find: "Find a course unit or code",
+        none: "No course unit with that name.",
         intro: "Each number is how many places are left in that class. Untick the course units you are not taking.",
         every: "With places in every ticked course unit:",
         best: (names: string, n: number, all: number) =>
@@ -38,27 +44,35 @@ export interface Unit {
     places: Map<string, number>;
 }
 
-/** A unit takes several rows. Only its first row has the year, name and code. */
+/**
+ * A unit takes several rows. Only its first row has the year, name and code, marked with the class `k`.
+ * FCUP adds the type of class there, and repeats the unit for each type.
+ */
 export function readUnits(table: HTMLTableElement): Unit[] {
     const units: Unit[] = [];
+    let type = "";
     for (const row of table.rows) {
         const cells = [...row.cells];
         if (!cells.length || cells[0]!.nodeName === "TH") continue;
         if (cells[0]!.classList.contains("k")) {
-            const [year, name, code] = cells.splice(0, 3);
-            units.push({
+            const [year, name, code, kind] = cells.splice(0, cells.filter((cell) => cell.classList.contains("k")).length);
+            type = text(kind);
+            const unit = {
                 year: text(year),
                 name: text(name),
                 code: text(code),
                 url: name!.querySelector("a")?.href ?? "",
-                places: new Map(),
-            });
+                places: new Map<string, number>(),
+            };
+            const last = units.at(-1);
+            if (!type || last?.code !== unit.code || last.year !== unit.year) units.push(unit);
         }
         for (let i = 0; i + 1 < cells.length; i += 2) {
             const [group, places] = [text(cells[i]), text(cells[i + 1])];
             if (group === "-") continue;
             if (!/^-?\d+$/.test(places)) throw new Error("A class has no number of places");
-            units.at(-1)!.places.set(group, Math.max(0, +places));
+            const unit = units.at(-1)!;
+            unit.places.set(type && unit.places.has(group) ? `${group} (${type})` : group, Math.max(0, +places));
         }
     }
     return units;
@@ -83,6 +97,7 @@ export function bestClasses(units: Unit[]): { names: string[]; count: number } {
 
 export function renderVacancies(units: Unit[], lang: Lang): Node[] {
     const t = TEXT[lang];
+    const isLong = units.length > MANY;
     const unitName = (unit: Unit) => (unit.url ? anchor({ label: unit.name, path: unit.url }, "bs-name") : unit.name);
     let hasGrid = false;
 
@@ -93,7 +108,7 @@ export function renderVacancies(units: Unit[], lang: Lang): Node[] {
         const answer = el("p", "bs-answer");
         answer.setAttribute("aria-live", "polite");
         const heads = classes.map((name) => {
-            const head = el("th", "", name.slice(start.length));
+            const head = el("th", "", name.slice(start.length).replace(/^[ _-]+/, "") || name);
             head.scope = "col";
             head.title = name;
             return head;
@@ -162,16 +177,30 @@ export function renderVacancies(units: Unit[], lang: Lang): Node[] {
             }),
         );
 
-    const years = [...Map.groupBy(units, (unit) => unit.year)].flatMap(([year, items]) => {
+    const draw = (shown: Unit[]) => [...Map.groupBy(shown, (unit) => unit.year)].flatMap(([year, items]) => {
         const classes = [...new Set(items.flatMap((unit) => [...unit.places.keys()]))].sort((a, b) =>
             a.localeCompare(b, undefined, { numeric: true }),
         );
         const filled = items.reduce((n, unit) => n + unit.places.size, 0) / (items.length * classes.length);
         const start = sharedStart(classes);
         const isShort = classes.every((name) => name.length - start.length <= 6);
-        const view = classes.length > 1 && filled >= 0.35 && isShort ? grid(year, items, classes) : lines(items);
+        const view = !isLong && classes.length > 1 && filled >= 0.35 && isShort ? grid(year, items, classes) : lines(items);
         return [el("h2", "", t.year(year)), view];
     });
+    const years = draw(units);
+    if (isLong) {
+        const list = el("div", "", ...years);
+        const field = el("input");
+        field.type = "search";
+        field.placeholder = t.find;
+        field.setAttribute("aria-label", t.find);
+        field.addEventListener("input", () => {
+            const words = plain(field.value).split(/\s+/);
+            const found = units.filter((unit) => words.every((word) => plain(`${unit.name} ${unit.code}`).includes(word)));
+            list.replaceChildren(...(found.length ? draw(found) : [el("p", "bs-note", t.none)]));
+        });
+        return [el("div", "bs-find", field), list];
+    }
     return hasGrid ? [el("p", "", t.intro), ...years] : years;
 }
 

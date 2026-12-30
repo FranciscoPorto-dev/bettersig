@@ -4,6 +4,7 @@ import "./panels.css";
 import { mountAccount, unmountAccount } from "@/lib/account";
 import { mountEnrolment, unmountEnrolment } from "@/lib/enrolment";
 import { mountExams, unmountExams } from "@/lib/exams";
+import { FACULTIES } from "@/lib/faculties";
 import { mountHome, unmountHome } from "@/lib/home";
 import { mountMasthead, unmountMasthead } from "@/lib/masthead";
 import { mountNavbar, unmountNavbar } from "@/lib/navbar";
@@ -116,7 +117,7 @@ function addStyles(): void {
 }
 
 export default defineContentScript({
-    matches: ["https://sigarra.up.pt/feup/*"],
+    matches: FACULTIES.map((faculty) => `https://sigarra.up.pt/${faculty}/*`),
     runAt: "document_start",
     async main() {
         let settings = readMirror();

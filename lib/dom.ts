@@ -30,6 +30,9 @@ export function button(label: string, className: string, onClick: () => void): H
 /** Text with SIGARRA's line breaks and double spaces collapsed. */
 export const text = (node: Node | null | undefined) => node?.textContent?.replace(/\s+/g, " ").trim() ?? "";
 
+/** For comparing what someone types: no accents, no capitals. */
+export const plain = (value: string) => value.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+
 const REPLACED = "data-bs-replaced";
 
 /** Hides one of SIGARRA's elements because `by` shows the same thing. It stays in the page. */

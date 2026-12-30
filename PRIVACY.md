@@ -13,7 +13,7 @@ betterSig changes how SIGARRA looks in your browser. It does not collect, sell o
   SIGARRA's own search pages. Nothing is sent to any other server.
 - **Passwords:** betterSig never asks for your password and does not run on the sign-in page.
 
-betterSig is not made or endorsed by the University of Porto or FEUP.
+betterSig is not made or endorsed by the University of Porto or its faculties.
 
 ---
 
@@ -32,4 +32,4 @@ O betterSig muda o aspeto do SIGARRA no teu browser. Não recolhe, vende nem par
   pesquisa rápida abre as pesquisas do próprio SIGARRA. Nada é enviado para outro servidor.
 - **Palavras-passe:** o betterSig nunca pede a tua palavra-passe e não funciona na página de início de sessão.
 
-O betterSig não é feito nem apoiado pela Universidade do Porto ou pela FEUP.
+O betterSig não é feito nem apoiado pela Universidade do Porto ou pelas suas faculdades.

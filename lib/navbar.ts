@@ -1,4 +1,5 @@
 import { anchor, el, type Link } from "./dom";
+import { pageFaculty } from "./faculties";
 import { accountLinks, base, navGroups } from "./links";
 import { pageLang, pageName } from "./page";
 import { openPalette } from "./palette";
@@ -37,7 +38,7 @@ export function mountNavbar(today = new Date()): void {
     const t = TEXT[lang];
     const session = readSession(original);
 
-    const home = anchor({ label: "FEUP", path: `${base(lang)}web_page.inicial` }, "bs-home-link");
+    const home = anchor({ label: pageFaculty(location.href).toUpperCase(), path: `${base(lang)}web_page.inicial` }, "bs-home-link");
     const nav = el("nav", "bs-nav", ...navGroups(lang).map((g) => menu(g.label, g.links)));
     nav.id = "bs-nav";
     nav.setAttribute("aria-label", t.nav);

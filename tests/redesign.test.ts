@@ -88,6 +88,23 @@ test("the homepage is rebuilt from SIGARRA's news, events and banners, and can b
     expect(document.body.innerHTML).toBe(before);
 });
 
+test("slides and lists the new homepage hides are kept as links", () => {
+    go("/flup/pt/web_page.inicial");
+    const slide = (href: string, alt: string, caption: string) =>
+        `<li><a href="${href}"><img alt="${alt}"></a><p class="flex-caption"><a href="${href}">${caption}</a></p></li>`;
+    document.body.innerHTML = SHELL(`<div><div class="flexslider"><ul>
+            ${slide("exames", "Exames", "Estudantes")}${slide("oferta", "oferta_formativa_27_28_pt", "Saber+")}
+            ${slide("login", "FAtor2_Auth", "Autenticação Federada")}${slide("#", "Boas festas", "")}
+            ${slide("/flup/pt/web_page.Inicial", "Natal", "")}${slide("n1", "Repetida", "")}${slide("contactos", "Contactos", "")}</ul></div>
+        <h3><a href="n1">Notícia</a></h3><div class="novo-portlet-noticias"><p>Resumo</p></div>
+        <a href="provas">Provas Académicas</a><a href="todas">Mais notícias</a>
+        <a href="noticias_geral.eventos?P_dia=2027-01-13">13</a></div>
+        <div><a href="CONTACTOS">Contactos</a></div>`);
+    mountHome();
+    const labels = [...document.querySelectorAll(".bs-featured li")].map((n) => n.textContent);
+    expect(labels).toEqual(["Exames", "Oferta formativa 27 28", "Autenticação Federada", "Provas Académicas"]);
+});
+
 test("the original homepage stays when no news can be read", () => {
     go("/feup/pt/web_page.Inicial");
     document.body.innerHTML = SHELL("<div class='flexslider'></div>");

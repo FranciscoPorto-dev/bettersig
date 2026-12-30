@@ -1,3 +1,5 @@
+import { FACULTIES } from "./faculties";
+
 export type Lang = "pt" | "en";
 
 /** SIGARRA mixes `web_page.Inicial` and `WEB_PAGE.INICIAL`, so compare in lower case. */
@@ -15,5 +17,7 @@ export function schoolYear(date: Date): number {
 }
 
 export function isHome(url: string): boolean {
-    return ["", "feup", "pt", "en", "web_page.inicial"].includes(pageName(url));
+    const [first, ...rest] = new URL(url).pathname.toLowerCase().split("/").filter(Boolean);
+    const page = rest.filter((part) => part !== "pt" && part !== "en");
+    return FACULTIES.some((f) => f === first) && (!page.length || page.join("/") === "web_page.inicial");
 }

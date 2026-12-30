@@ -1,9 +1,9 @@
 {
   "name": "bettersig",
-  "description": "A cleaner SIGARRA for FEUP students.",
+  "description": "A cleaner SIGARRA for University of Porto students.",
   "license": "MIT",
   "private": true,
-  "version": "0.4.1",
+  "version": "0.5.0",
   "type": "module",
   "scripts": {
     "dev": "wxt",

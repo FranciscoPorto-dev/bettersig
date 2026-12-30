@@ -1,5 +1,5 @@
 import { anchor, el, replace, restore, text, type Link } from "./dom";
-import { base } from "./links";
+import { address, base } from "./links";
 import { isHome, pageLang } from "./page";
 
 const ID = "bs-home";
@@ -26,13 +26,15 @@ function readNews() {
 }
 
 function readEvents() {
-    return [...document.querySelectorAll("#conteudoinner ul.agenda > li")].flatMap((item) => {
+    const events = [...document.querySelectorAll("#conteudoinner ul.agenda > li")].flatMap((item) => {
         const link = item.querySelector<HTMLAnchorElement>("a[href]");
         const part = (name: string) => text(item.querySelector(`.${name}`));
         if (!link || !part("dia1")) return [];
         const until = part("dia2") && `${part("particula2")} ${part("dia2")} ${part("mes2")}`;
         return [{ label: tidy(text(link)), path: link.href, day: part("dia1"), month: part("mes1"), until }];
     });
+    // FMUP has the same agenda twice, for large and small screens.
+    return [...new Map(events.map((e) => [e.path + e.day + e.month, e])).values()];
 }
 
 function readFeatured(): Link[] {
@@ -46,6 +48,35 @@ function readFeatured(): Link[] {
     return [...banners, ...tiles].filter((link) => link.label);
 }
 
+/** Some slides have only a file name: "oferta_formativa_27_28_pt" becomes "Oferta formativa 27 28". */
+function slideLabel(slide: Element): string {
+    const alt = tidy(slide.querySelector("img")?.alt ?? "");
+    const caption = tidy(text(slide.querySelector(".flex-caption")));
+    if (!/^\S+_\S+$/.test(alt)) return alt || caption;
+    if (caption.includes(" ")) return caption;
+    const words = alt.replace(/_(pt|en)$/i, "").replace(/_+/g, " ");
+    return words.charAt(0).toUpperCase() + words.slice(1);
+}
+
+/** Links that would disappear with `hidden`, SIGARRA's old blocks: slides and lists that vary by faculty. */
+function readRest(hidden: Element[], shown: string[]): Link[] {
+    const seen = new Set(shown.map((path) => address(path)));
+    const rest: Link[] = [];
+    for (const a of hidden.flatMap((block) => [...block.querySelectorAll<HTMLAnchorElement>("a[href]")])) {
+        const href = a.getAttribute("href")!.trim();
+        const slide = a.closest(".flexslider li");
+        const own = tidy(text(a)) || tidy(a.querySelector("img")?.alt ?? "");
+        const label = (slide ? slideLabel(slide) : own) || (a.host === location.host ? "" : a.host);
+        // Leaves out "Mais notícias" links and the days of the small calendar.
+        const useful = label.length > 2 && !/^(mais|more) /i.test(label) && !/[?&]p_dia=/i.test(href);
+        const goesNowhere = !/^https?:/.test(a.href) || !href || href.startsWith("#") || (a.host === location.host && isHome(a.href));
+        if (goesNowhere || !useful || seen.has(address(a.href))) continue;
+        seen.add(address(a.href));
+        rest.push({ label, path: a.href });
+    }
+    return rest;
+}
+
 export function mountHome(): void {
     if (!isHome(location.href) || document.getElementById(ID)) return;
     const root = document.getElementById("conteudoinner");
@@ -56,7 +87,15 @@ export function mountHome(): void {
     const lang = pageLang(location.href);
     const t = TEXT[lang];
     const events = readEvents();
+
+    const replaced = ".flexslider, .destacar-menor, .portlet-banner-new, .novo-portlet-noticias, ul.agenda";
+    const isOld = (block: Element) => block.matches(replaced) || !!block.querySelector(replaced);
+    const old = [...root.children].filter(isOld);
+    const kept = [...root.children].filter((block) => !old.includes(block));
     const featured = readFeatured();
+    const shown = [...news, ...events, ...featured].map((link) => link.path);
+    const stay = kept.flatMap((block) => [...block.querySelectorAll("a")].map((a) => a.href));
+    featured.push(...readRest(old, [...shown, ...stay]));
     const heading = (title: string, all?: Link) =>
         el("div", "bs-home-heading", el("h2", "", title), ...(all ? [anchor(all)] : []));
 
@@ -95,10 +134,7 @@ export function mountHome(): void {
         page.append(el("section", "bs-featured", heading(t.featured), el("ul", "", ...links)));
     }
 
-    const replaced = ".flexslider, .destacar-menor, .portlet-banner-new, .novo-portlet-noticias";
-    for (const child of root.children) {
-        if (child.matches(replaced) || child.querySelector(replaced)) replace(child, ID);
-    }
+    old.forEach((block) => replace(block, ID));
     root.prepend(page);
     document.documentElement.setAttribute("data-bs-home", "");
 }

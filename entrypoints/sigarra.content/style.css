@@ -178,6 +178,9 @@
     box-shadow: 0 12px 32px rgb(0 0 0 / 18%);
     color: var(--bs-ink);
     list-style: none;
+    max-height: calc(100vh - 5rem);
+    box-sizing: border-box;
+    overflow-y: auto;
 }
 
 #bs-header .bs-account ul {
@@ -707,7 +710,7 @@
     max-width: 75ch;
 }
 
-:root[data-bs-restyle] #conteudoinner a:not(.tipo-botao, .tipo-botao-2, .destacar-menor, :where(#bs-home *, .bs-panel *), .ui-tabs-anchor, .yui-nav a, .flexslider a, [class^="calend"] a) {
+:root[data-bs-restyle] #conteudoinner a:not(.tipo-botao, .tipo-botao-2, .destacar-menor, .novo-destaque, :where(#bs-home *, .bs-panel *), .ui-tabs-anchor, .yui-nav a, .flexslider a, [class^="calend"] a) {
     color: var(--bs-accent);
     text-decoration: underline;
     text-decoration-thickness: 1px;
@@ -995,6 +998,93 @@
     color: var(--bs-ink);
 }
 
+/*
+ * ---------- Each faculty's own styles ----------
+ * Faculties force fonts, title spacing and link colours of their own, all with !important.
+ */
+:is(#bs-masthead, #bs-home, #bs-timetable, .bs-panel) :is(h1, h2, h3),
+:root[data-bs-restyle] #conteudoinner :is(h1, h2, h3, h4) {
+    font-family: var(--bs-font) !important;
+}
+
+#bs-masthead h1 {
+    margin: 0.5em 0 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+}
+
+:is(#bs-header, #bs-masthead) a:is(:hover, :focus, :active) {
+    color: inherit !important;
+}
+
+#bs-header .bs-login:is(:hover, :focus, :active),
+#bs-masthead .bs-shortcuts a:hover {
+    color: var(--bs-band) !important;
+}
+
+#bs-header .bs-menu li a:hover,
+#conteudoinner :is(#bs-home, .bs-panel) a:is(:hover, :focus, :active),
+:root[data-bs-restyle] :is(#colunaextra, #colunaprincipal) li a:is(:hover, :focus, :active),
+:root[data-bs-restyle] #conteudoinner a:not(.destacar-menor, .novo-destaque, .ui-tabs-anchor, .yui-nav a, .flexslider a, [class^="calend"] a, :where(.bs-panel *)):is(:hover, :focus, :active) {
+    color: var(--bs-accent) !important;
+}
+
+:root[data-bs-restyle] #conteudoinner :is(.yui-nav, .ui-tabs-nav) a:is(:hover, :focus, :active),
+#bs-palette-list a:is(:hover, :focus, :active) {
+    color: var(--bs-ink) !important;
+}
+
+#bs-palette-list a[aria-selected="true"]:is(:hover, :focus, :active),
+#conteudoinner .bs-panel a.bs-action:is(:hover, :focus, :active) {
+    color: var(--bs-on-accent) !important;
+}
+
+#conteudoinner .bs-panel .bs-rows-pay a.bs-action:is(:focus, :active):not(:hover) {
+    color: var(--bs-accent) !important;
+}
+
+:root[data-bs-restyle] :is(#colunaextra, #colunaprincipal) li a:not(:hover, :focus, :active) {
+    color: var(--bs-ink) !important;
+}
+
+/* FEP paints the page white, FMUP its footer. Both stay that way in the dark theme. */
+:root[data-bs-restyle] :is(#envolvente, .caixa-opcoes-cabecalho, #rodape .contactos) {
+    background: none !important;
+}
+
+:root[data-bs-restyle] #rodape :is(div, span, a),
+:root[data-bs-restyle] #conteudoinner#conteudoinner :is(.yui-nav, .ui-tabs-nav) em {
+    color: inherit !important;
+}
+
+:root[data-bs-dark] #conteudoinner a[style*="color"]:not(:hover, :focus, :active) {
+    color: var(--bs-accent) !important;
+}
+
+:root[data-bs-restyle] #conteudoinner#conteudoinner :is(.yui-nav, .ui-tabs-nav) a:not(:hover, :focus, :active, .selected *, .ui-state-active *) {
+    color: var(--bs-muted) !important;
+}
+
+:root[data-bs-restyle] #conteudoinner#conteudoinner :is(.yui-nav .selected, .ui-tabs-nav .ui-state-active) a {
+    color: var(--bs-ink) !important;
+}
+
+/* FMUP pulls blocks past the left edge, which cuts off their headings. */
+:root[data-bs-restyle] #conteudoinner .negSideMargins {
+    margin-right: 0 !important;
+    margin-left: 0 !important;
+}
+
+/* Most faculties shrink tables to 80% and justify paragraphs. */
+#conteudoinner .bs-panel table,
+:root[data-bs-restyle] #conteudoinner table:is(:not([class]), .formulario, .dados, .dadossz, .tabela) {
+    font-size: 1em;
+}
+
+:root[data-bs-restyle] #conteudoinner p:not([align]) {
+    text-align: inherit;
+}
+
 /* ---------- Course unit sections ---------- */
 
 .bs-section {
@@ -1134,6 +1224,7 @@
 
     #bs-header .bs-nav ul {
         position: static;
+        max-height: none;
         box-shadow: none;
     }
 

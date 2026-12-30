@@ -1,4 +1,4 @@
-import { anchor, el, text, type Link } from "./dom";
+import { anchor, el, plain, text, type Link } from "./dom";
 import { accountLinks, navGroups, searchLinks } from "./links";
 import { isHome, pageLang } from "./page";
 import { readSession } from "./session";
@@ -14,8 +14,6 @@ const TEXT = {
 interface Item extends Link {
     group: string;
 }
-
-const plain = (s: string) => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
 
 /** Every word must match the label or its group. Labels that start with the query come first. */
 export function filterItems<T extends Item>(items: T[], query: string): T[] {

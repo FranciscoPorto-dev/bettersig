@@ -1,4 +1,5 @@
-import { anchor, el, text, type Link } from "./dom";
+import { anchor, el, plain, text, type Link } from "./dom";
+import { base } from "./links";
 import { mountPanel, unmountPanel } from "./panel";
 import { pageLang, pageName, type Lang } from "./page";
 
@@ -57,7 +58,7 @@ export function phaseState(phase: string, schoolYear: number, now: Date): Progra
 
 export function readProgrammes(root: ParentNode, now: Date): Programme[] {
     // Bachelor's and master's degrees first: that is where most students are.
-    const common = ["list_L", "list_M"];
+    const common = ["list_L", "list_MI", "list_M"];
     const lists = [...root.querySelectorAll<HTMLUListElement>(":scope > ul[id^='list_']")];
     lists.sort((a, b) => Number(common.includes(b.id)) - Number(common.includes(a.id)));
     return lists.flatMap((list) => {
@@ -88,8 +89,6 @@ export function readProgrammes(root: ParentNode, now: Date): Programme[] {
     });
 }
 
-const plain = (value: string) => value.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
-
 export function renderEnrolment(programmes: Programme[], lang: Lang): Node[] {
     const t = TEXT[lang];
     const list = el("div");
@@ -101,7 +100,7 @@ export function renderEnrolment(programmes: Programme[], lang: Lang): Node[] {
     field.addEventListener("input", () => draw());
 
     function row(programme: Programme): HTMLElement {
-        const exams = { label: t.exams, path: `/feup/${lang}/exa_geral.mapa_de_exames?p_curso_id=${programme.id}` };
+        const exams = { label: t.exams, path: `${base(lang)}exa_geral.mapa_de_exames?p_curso_id=${programme.id}` };
         const about = el("div", "", el("h3", "", programme.name));
         if (programme.phase) about.append(el("p", "bs-note", programme.phase));
         if (text(el("div", "", ...programme.notes.map((n) => n.cloneNode(true)))).length > LONG) {

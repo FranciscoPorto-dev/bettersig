@@ -2,7 +2,7 @@
 
 # betterSig
 
-A browser extension that makes SIGARRA easier to use for FEUP students.
+A browser extension that makes SIGARRA easier to use for University of Porto students. It works at all 14 faculties.
 
 ![Homepage with quick search, news and events](store/screenshots/5-inicio.png)
 
@@ -20,7 +20,7 @@ The student in these screenshots is invented.
 
 - Quick search (`Ctrl K`, `⌘K` or `/`) jumps to any page, or looks up a course unit, staff member or room.
 - One navigation bar replaces the header and the left menu.
-- The homepage leads with search, news and events.
+- The menus and the homepage come from your faculty's own SIGARRA: its links, news, events and notices.
 - Course unit pages show code, credits and student count at the top, draw the assessment weights as bars,
   and split the rest into sections that open and close.
 - The timetable is a week view with one colour per course. Clicking a class shows its room, teacher and dates.
@@ -35,7 +35,11 @@ The student in these screenshots is invented.
 - The redesigned pages keep SIGARRA's own version one click away. If betterSig cannot read a page, it leaves it alone.
 
 betterSig does not store passwords, collect data or contact any server of its own. See the
-[privacy policy](PRIVACY.md). It is not made or endorsed by the University of Porto or FEUP.
+[privacy policy](PRIVACY.md). It is not made or endorsed by the University of Porto or its faculties.
+
+The pages behind a login (timetable, exams, profile and account balance) have only been tested with a FEUP account. If one
+looks wrong at your faculty, please [open an issue](https://github.com/FranciscoPorto-dev/bettersig/issues) without
+personal data in it.
 
 ## Development
 

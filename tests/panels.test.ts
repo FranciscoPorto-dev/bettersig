@@ -155,6 +155,32 @@ test("class names are shortened without cutting a number in half", () => {
     expect(sharedStart(["A1", "B1"])).toBe("");
 });
 
+test("FCUP's list has a column for the type of class", () => {
+    at("/fcup/pt/it_geral.vagas?pv_curso_id=");
+    const row = (code: string, type: string, name: string, places: string) =>
+        `<tr><td class="k n">1</td><td class="k t"><a href="uc?id=${code}">Álgebra ${code}</a></td><td class="k t">${code}</td>
+        <td class="k t"><acronym>${type}</acronym></td><td class="t">${name}</td><td class="n">${places}</td><td class="l"> - </td><td class="l"> - </td></tr>`;
+    const many = Array.from({ length: 120 }, (_, i) => row(`M2${i}`, "T", `M2${i}_T`, "1")).join("");
+    page(`<table class="tabela"><tr><th>Ano</th></tr>${row("M1036", "T", "M1036_T", "0")}${row("M1036", "TP", "M1036_TP1", "4")}
+        ${row("M1036", "PL", "M1036_T", "2")}${many}</table>`);
+    const units = readUnits($("table") as HTMLTableElement);
+    expect(units).toHaveLength(121);
+    expect([...units[0]!.places]).toEqual([["M1036_T", 0], ["M1036_TP1", 4], ["M1036_T (PL)", 2]]);
+
+    mountVacancies();
+    const field = $(".bs-find input") as unknown as HTMLInputElement;
+    const search = (value: string) => {
+        field.value = value;
+        field.dispatchEvent(new Event("input"));
+        return all(".bs-units > li").length;
+    };
+    expect(search("algebra m1036")).toBe(1);
+    expect(search("nada")).toBe(0);
+    expect($(".bs-panel").textContent).toContain("Nenhuma cadeira");
+    expect(search("")).toBe(121);
+    unmountVacancies();
+});
+
 test("unticking a unit changes which classes fit", () => {
     at("/feup/pt/it_geral.vagas?pv_curso_id=1");
     page(vacancyPage);

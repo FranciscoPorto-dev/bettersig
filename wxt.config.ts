@@ -4,7 +4,7 @@ export default defineConfig({
     outDir: "dist",
     manifest: ({ browser }) => ({
         name: "betterSig",
-        description: "Um SIGARRA mais limpo para estudantes da FEUP.",
+        description: "Um SIGARRA mais limpo para estudantes da U.Porto.",
         permissions: ["storage"],
         web_accessible_resources: [
             { resources: ["fonts/*"], matches: ["https://sigarra.up.pt/*"] },
